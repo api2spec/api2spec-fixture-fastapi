@@ -149,6 +149,39 @@ class TestUsersEndpoints:
 
         assert response.status_code == 422
 
+    def test_get_user_not_found_returns_404(self, client: TestClient) -> None:
+        """GET /users/{user_id} with ID > 100 should return 404."""
+        response = client.get("/users/101")
+
+        assert response.status_code == 404
+        data = response.json()
+        assert data["detail"] == "User not found"
+
+    def test_update_user_not_found_returns_404(self, client: TestClient) -> None:
+        """PUT /users/{user_id} with ID > 100 should return 404."""
+        user_data = {"name": "Test", "email": "test@example.com"}
+        response = client.put("/users/101", json=user_data)
+
+        assert response.status_code == 404
+        data = response.json()
+        assert data["detail"] == "User not found"
+
+    def test_delete_user_not_found_returns_404(self, client: TestClient) -> None:
+        """DELETE /users/{user_id} with ID > 100 should return 404."""
+        response = client.delete("/users/101")
+
+        assert response.status_code == 404
+        data = response.json()
+        assert data["detail"] == "User not found"
+
+    def test_get_user_posts_not_found_returns_404(self, client: TestClient) -> None:
+        """GET /users/{user_id}/posts with ID > 100 should return 404."""
+        response = client.get("/users/101/posts")
+
+        assert response.status_code == 404
+        data = response.json()
+        assert data["detail"] == "User not found"
+
 
 class TestPostsEndpoints:
     """Tests for post CRUD endpoints."""
@@ -212,6 +245,14 @@ class TestPostsEndpoints:
         response = client.get("/posts/invalid")
 
         assert response.status_code == 422
+
+    def test_get_post_not_found_returns_404(self, client: TestClient) -> None:
+        """GET /posts/{post_id} with ID > 100 should return 404."""
+        response = client.get("/posts/101")
+
+        assert response.status_code == 404
+        data = response.json()
+        assert data["detail"] == "Post not found"
 
     def test_create_post_returns_201(self, client: TestClient) -> None:
         """POST /posts should create a post and return 201."""
